@@ -1,0 +1,43 @@
+<div class="mt-3">
+  <h2> New clinic </h2>
+  <%= simple_form_for [@user, @clinic] do |f|%>
+    <%= f.input :clinic_name %>
+    <%= f.input :contact, label: "Contact number" %>
+    <%= f.input :address, required: true %>
+    <%= f.input :species,
+      label: "What species do you treat?",
+      collection: Species.all,
+      value_method: :name,
+      label_method: :name,
+      as: :check_boxes,
+      input_html: { class: "form-check-input me-3"},
+      label_html: { class: "form-label fw-bold mb-2"},
+      item_wrapper_tag: :div,
+      item_wrapper_class: "col-sm-3 mb-3 d-flex align-items-center",
+      collection_wrapper_tag: :div,
+      collection_wrapper_class: "row",
+      required: true %>
+    <%= f.input :field,
+      label: "What fields do you specialise in?",
+      collection: @fields,
+      as: :check_boxes,
+      input_html: { class: "form-check-input me-3" },
+      label_html: { class: "form-label fw-bold mb-2" },
+      item_wrapper_tag: :div,
+      item_wrapper_class: "col-sm-4 mb-3 d-flex align-items-center",
+      collection_wrapper_tag: :div,
+      collection_wrapper_class: "row" %>
+    <%= f.input :languages,
+      label: "What languages can you speak?",
+      collection: @languages,
+      as: :check_boxes,
+      input_html: { class: "form-check-input me-3" },
+      label_html: { class: "form-label fw-bold mb-2" },
+      item_wrapper_tag: :div,
+      item_wrapper_class: "col-sm-3 mb-3 d-flex align-items-center",
+      collection_wrapper_tag: :div,
+      collection_wrapper_class: "row",
+      required: true %>
+    <%= f.button :submit, "Create Clinic" %>
+  <% end %>
+</div>
