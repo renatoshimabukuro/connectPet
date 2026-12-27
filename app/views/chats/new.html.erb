@@ -30,7 +30,7 @@
     <% else %>
       <div class="selection">
         <%= f.input :pet_id,
-          collection: Pet.all,
+          collection: Pet.where(id: Friendship.where(vet: current_user).select(:pet_id)),
           label_method: :name,
           value_method: :id,
           prompt: "Choose a pet" %>

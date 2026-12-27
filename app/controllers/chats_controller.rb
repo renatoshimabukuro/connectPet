@@ -1,19 +1,15 @@
 class ChatsController < ApplicationController
   # All actions require user
-  before_action :set_user
-  before_action :set_chat, only: [:show, :archive]
+  before_action :require_own_account
+  before_action :set_chat, only: [:show, :archive, :unarchive]
 
   def index
-    # Make it so we can only see chats where the user is either owner or vet -> could be made better with pundit?
-    # @chats = Chat.where("owner_id = ? OR vet_id = ?", @user.id, @user.id).includes(:pet)
-    @chats = policy_scope(Chat).includes(:pet)
-
     if params[:archived] == "true"
-      @chats = @chats.archived
+      @chats = Chat.archived.for_user(@user).includes(:pet)
       @is_archived_view = true
       @chat_title = "Archived Chats"
     else
-      @chats = Chat.where("owner_id = ? OR vet_id = ?", @user.id, @user.id)
+      @chats = Chat.for_user(@user).includes(:pet)
       @is_archived_view = false
       @chat_title = "Inbox"
     end
@@ -38,11 +34,11 @@ class ChatsController < ApplicationController
   def create
     if @user.role == "owner"
       owner = @user
-      vet = User.find(chat_params[:vet_id])
-      pet = Pet.find(chat_params[:pet_id])
+      vet = User.vet.find(chat_params[:vet_id])
+      pet = @user.pets.find(chat_params[:pet_id])
     else
       vet = @user
-      pet = Pet.find(chat_params[:pet_id])
+      pet = Pet.where(id: Friendship.where(vet: @user).select(:pet_id)).find(chat_params[:pet_id])
       owner = pet.user
     end
 
@@ -81,23 +77,16 @@ class ChatsController < ApplicationController
   end
 
   def unarchive
-    @chat = Chat.unscoped.find(params[:id])
     @chat.update(archived: false)
     redirect_to user_chats_path(current_user, archived: true), notice: "Chat was restored."
   end
 
   private
 
-  def set_user
-    @user = policy_scope(User).find(params[:user_id])
-  end
-
   def set_chat
-    @chat = Chat.unscoped
-            .where("owner_id = ? OR vet_id = ?", @user.id, @user.id)
-            .find_by(id: params[:id])
+    @chat = Chat.unscoped.for_user(@user).find_by(id: params[:id])
 
-  redirect_to user_chats_path(@user), alert: "Chat not found" unless @chat
+    redirect_to user_chats_path(@user), alert: "Chat not found" unless @chat
   end
 
   def chat_params

@@ -14,6 +14,9 @@ class Chat < ApplicationRecord
   # Scope to easily retrieve archived chats
   scope :archived, -> { unscoped.where(archived: true) }
 
+  # Chats where the user is either the owner or the vet
+  scope :for_user, ->(user) { where("chats.owner_id = :id OR chats.vet_id = :id", id: user.id) }
+
   # Method to archive a chat
   def archive!
     update(archived: true)

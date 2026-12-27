@@ -24,6 +24,15 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  # For nexted /users/:user_id/... routes: only allow the signed-in user's own ID
+  def require_own_account
+    if params[:user_id].to_i == current_user.id
+      @user = current_user
+    else
+      redirect_to root_path, alert: "Unauthorized access."
+    end
+  end
+
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [:role, :first_name, :last_name, :country, :city])
   end

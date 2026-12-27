@@ -2,7 +2,7 @@ class LogsController < ApplicationController
   require "csv"
   require "date"
   #All actions need users and pets
-  before_action :set_user
+  before_action :require_own_account
   before_action :set_pet
 
   def index
@@ -144,10 +144,6 @@ class LogsController < ApplicationController
   # end
 
   private
-
-  def set_user
-    @user = User.find(params[:user_id])
-  end
 
   def set_pet
     @pet = @user.pets.find(params[:pet_id])
