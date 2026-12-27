@@ -86,6 +86,8 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # Rails 7.1's test runner is not compatible with Minitest 6
+  gem "minitest", "~> 5.25"
 end
 
 gem "ruby_llm", "~> 1.12"
