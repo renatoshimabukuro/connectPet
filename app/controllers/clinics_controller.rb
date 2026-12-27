@@ -1,4 +1,6 @@
 class ClinicsController < ApplicationController
+  before_action :set_user, only: [:new, :create]
+  before_action :set_own_clinic, only: [:edit, :update, :destroy]
 
   def index
     if params[:query].present?
@@ -13,14 +15,12 @@ class ClinicsController < ApplicationController
   end
 
   def new
-    set_user
     @clinic = Clinic.new
-    @fields = ["emergency care", "surgery", "dentistry", "dermatology", "oncology", "internal medicine", "ophthalmology"]
-    @languages = ["English", "日本語", "Português"]
+    set_form_options
   end
 
   def edit
-    @clinic = Clinic.find(params[:id])
+    set_form_options
   end
 
   def create
@@ -32,31 +32,45 @@ class ClinicsController < ApplicationController
     @clinic = current_user.build_clinic(clinic_params)
 
       if @clinic.save
-        redirect_to user_chats_path, notice: "Clinic was registered successfully"
+        redirect_to user_chats_path(current_user), notice: "Clinic was registered successfully"
       else
+        set_form_options
         render :new, status: :unprocessable_entity
       end
   end
 
   def update
-    @clinic = Clinic.find(params[:id])
     if @clinic.update(clinic_params)
       redirect_to @clinic, notice: "Clinic was updated"
     else
+      @user = current_user
+      set_form_options
       render :new, status: :unprocessable_entity
     end
-
   end
 
   def destroy
-    @clinic = Clinic.find(params[:id])
     @clinic.destroy
+    redirect_to clinics_path, notice: "Clinic was deleted", status: :see_other
   end
 
   private
 
   def clinic_params
-    params.require(:clinic).permit(:clinic_name, :contact, :address, :species, field: [], languages: [])
+    params.require(:clinic).permit(:clinic_name, :contact, :address, species: [], field: [], languages: [])
+  end
+
+  def set_form_options
+    @fields = ["emergency care", "surgery", "dentistry", "dermatology", "oncology", "internal medicine", "ophthalmology"]
+    @languages = ["English", "日本語", "Português"]
+  end
+
+  def set_own_clinic
+    @clinic = Clinic.find(params[:id])
+
+    if @clinic.user != current_user
+      redirect_to root_path, alert: "Unauthorized access."
+    end
   end
 
   def set_user
